@@ -4,11 +4,13 @@ import javax.swing.*;
 import java.awt.*;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
 public class MainWindow extends JFrame {
 
+    private static final String SAMPLES_DIR = "samples";
     private static final String[] TETRIS_NAMES = {"I", "O", "T", "L", "J", "S", "Z"};
     private static final int[][][] TETRIS_SHAPES = {
             {{1, 1, 1, 1}},
@@ -80,11 +82,11 @@ public class MainWindow extends JFrame {
 
         JPanel actionsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
         JButton solveBtn = new JButton("Solve Selected Pieces");
-        JButton loadFileBtn = new JButton("Load File (.txt)");
+        JButton loadFileBtn = new JButton("Load File (.txt) \u25BE");
         JButton stopBtn = new JButton("Stop");
 
         solveBtn.addActionListener(e -> solveFromSpinners());
-        loadFileBtn.addActionListener(e -> solveFromFile());
+        loadFileBtn.addActionListener(e -> showFileList(loadFileBtn));
         stopBtn.addActionListener(e -> {
             threadManager.stop();
             statusLabel.setText("Stopped.");
@@ -149,13 +151,30 @@ public class MainWindow extends JFrame {
         startSolving(pieces, "Solving " + pieces.size() + " selected Tetris pieces...");
     }
 
-    private void solveFromFile() {
-        JFileChooser chooser = new JFileChooser(new File("samples"));
-        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+    private void showFileList(JButton button) {
+        File dir = new File(SAMPLES_DIR);
+        File[] files = dir.listFiles(f -> f.isFile() && f.getName().toLowerCase().endsWith(".txt"));
+
+        if (files == null || files.length == 0) {
+            JOptionPane.showMessageDialog(this, "No .txt files found in directory: " + SAMPLES_DIR);
             return;
         }
 
-        File file = chooser.getSelectedFile();
+        Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+
+        JPopupMenu popup = new JPopupMenu();
+        for (File file : files) {
+            JMenuItem item = new JMenuItem(file.getName());
+            Dimension pref = item.getPreferredSize();
+            item.setPreferredSize(new Dimension(Math.max(button.getWidth(), pref.width), pref.height));
+            item.addActionListener(e -> solveFromFile(file));
+            popup.add(item);
+        }
+
+        popup.show(button, 0, button.getHeight());
+    }
+
+    private void solveFromFile(File file) {
         try {
             List<Piece> pieces = readPiecesFromFile(file);
             startSolving(pieces, "Solving file: " + file.getName());
