@@ -7,11 +7,11 @@ public class BoardPanel extends JPanel {
 
     private static final Color EMPTY_COLOR = new Color(240, 240, 240);
     private static final Color[] PIECE_COLORS = {
-            new Color(66, 135, 245),   
-            new Color(76, 175, 80),    
-            new Color(255, 152, 0),    
-            new Color(156, 39, 176),   
-            new Color(229, 57, 53)     
+            new Color(66, 135, 245),
+            new Color(76, 175, 80),
+            new Color(255, 152, 0),
+            new Color(156, 39, 176),
+            new Color(229, 57, 53)
     };
 
     private final JLabel[][] cells = new JLabel[Solver.BOARD_SIZE][Solver.BOARD_SIZE];

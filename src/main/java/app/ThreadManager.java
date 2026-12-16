@@ -7,7 +7,6 @@ import java.util.Set;
 
 public class ThreadManager {
 
-
     public interface ThreadListener {
         void onThreadsStarted(int threadCount);
         void onBoardUpdated(int threadIndex, int[][] board);
@@ -28,7 +27,6 @@ public class ThreadManager {
         this.listener = listener;
     }
 
-
     public void start(List<Piece> pieces) {
         stop();
         stopped = false;
@@ -41,7 +39,6 @@ public class ThreadManager {
         coordinatorThread = new Thread(() -> runCoordinator(pieces), "Main-Solver-Thread");
         coordinatorThread.start();
     }
-
 
     private void runCoordinator(List<Piece> pieces) {
         if (pieces != null && !pieces.isEmpty()) {
@@ -56,7 +53,6 @@ public class ThreadManager {
 
                 workerThreads.clear();
 
-
                 for (int t = 0; t < rotations.size(); t++) {
                     final int threadIndex = t;
                     final Piece rotatedPiece = rotations.get(t);
@@ -69,7 +65,6 @@ public class ThreadManager {
                     worker.start();
                 }
 
-
                 for (Thread worker : workerThreads) {
                     try {
                         worker.join();
@@ -79,7 +74,6 @@ public class ThreadManager {
                     }
                 }
 
-
                 synchronized (solutions) {
                     if (!solutions.isEmpty()) {
                         break;
@@ -87,7 +81,6 @@ public class ThreadManager {
                 }
             }
         }
-
 
         if (listener != null && !stopped) {
             List<int[][]> resultCopy;
@@ -97,7 +90,6 @@ public class ThreadManager {
             listener.onFinished(resultCopy, Solver.formatSolutions(resultCopy));
         }
     }
-
 
     private void runWorker(int threadIndex, Piece fixedRotation, List<Piece> remainingPieces) {
         Solver solver = new Solver(boardSnapshot -> {
@@ -112,7 +104,6 @@ public class ThreadManager {
 
         List<int[][]> found = solver.solveWithFixedRotation(fixedRotation, remainingPieces);
 
-
         synchronized (solutions) {
             for (int[][] board : found) {
                 String key = Solver.formatBoard(board);
@@ -122,7 +113,6 @@ public class ThreadManager {
             }
         }
     }
-
 
     public void stop() {
         stopped = true;

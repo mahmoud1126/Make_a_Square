@@ -7,7 +7,6 @@ public class Solver {
 
     public static final int BOARD_SIZE = 4;
 
-    
     public interface StepListener {
         void onBoardUpdated(int[][] boardSnapshot);
     }
@@ -30,7 +29,6 @@ public class Solver {
         this.stopOnFirstSolution = stopOnFirstSolution;
     }
 
-
     public boolean canPlace(Piece piece, int startRow, int startCol) {
         if (startRow < 0 || startCol < 0 || startRow + piece.getRows() > BOARD_SIZE || startCol + piece.getCols() > BOARD_SIZE) {
             return false;
@@ -40,7 +38,7 @@ public class Solver {
         for (int r = 0; r < piece.getRows(); r++) {
             for (int c = 0; c < piece.getCols(); c++) {
                 if (shape[r][c] == 1 && board[startRow + r][startCol + c] != 0) {
-                    return false; 
+                    return false;
                 }
             }
         }
@@ -99,7 +97,6 @@ public class Solver {
         }
     }
 
-
     public List<int[][]> solveWithFixedRotation(Piece fixedRotatedPiece, List<Piece> remainingPieces) {
         clearBoard();
         solutions.clear();
@@ -142,12 +139,10 @@ public class Solver {
         return solutions;
     }
 
-
     private void backtrack(List<Piece> pieces, int index) {
         if (Thread.currentThread().isInterrupted()) {
             return;
         }
-
 
         if (index == pieces.size()) {
             solutions.add(copyBoard());
@@ -182,7 +177,6 @@ public class Solver {
         }
     }
 
-
     public List<int[][]> solveAll(List<Piece> allPieces) {
         List<int[][]> allSolutions = new ArrayList<>();
         if (allPieces == null || allPieces.isEmpty()) {
@@ -201,7 +195,6 @@ public class Solver {
         return allSolutions;
     }
 
-
     public static String formatBoard(int[][] grid) {
         StringBuilder sb = new StringBuilder();
         for (int r = 0; r < BOARD_SIZE; r++) {
@@ -214,7 +207,6 @@ public class Solver {
         }
         return sb.toString();
     }
-
 
     public static String formatSolutions(List<int[][]> foundSolutions) {
         if (foundSolutions == null || foundSolutions.isEmpty()) {

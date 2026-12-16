@@ -9,16 +9,15 @@ import java.util.Scanner;
 
 public class MainWindow extends JFrame {
 
-
     private static final String[] TETRIS_NAMES = {"I", "O", "T", "L", "J", "S", "Z"};
     private static final int[][][] TETRIS_SHAPES = {
-            {{1, 1, 1, 1}},                 // I
-            {{1, 1}, {1, 1}},               // O
-            {{1, 1, 1}, {0, 1, 0}},         // T
-            {{1, 0}, {1, 0}, {1, 1}},       // L
-            {{0, 1}, {0, 1}, {1, 1}},       // J
-            {{0, 1, 1}, {1, 1, 0}},         // S
-            {{1, 1, 0}, {0, 1, 1}}          // Z
+            {{1, 1, 1, 1}},
+            {{1, 1}, {1, 1}},
+            {{1, 1, 1}, {0, 1, 0}},
+            {{1, 0}, {1, 0}, {1, 1}},
+            {{0, 1}, {0, 1}, {1, 1}},
+            {{0, 1, 1}, {1, 1, 0}},
+            {{1, 1, 0}, {0, 1, 1}}
     };
 
     private final JSpinner[] pieceSpinners = new JSpinner[TETRIS_NAMES.length];
@@ -36,7 +35,6 @@ public class MainWindow extends JFrame {
         setSize(900, 560);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
-
 
         threadManager = new ThreadManager(100, new ThreadManager.ThreadListener() {
             @Override
@@ -72,7 +70,6 @@ public class MainWindow extends JFrame {
         JPanel topPanel = new JPanel(new GridLayout(2, 1, 5, 5));
         topPanel.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));
 
-
         JPanel piecesRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
         piecesRow.add(new JLabel("Tetris Pieces:"));
         for (int i = 0; i < TETRIS_NAMES.length; i++) {
@@ -80,7 +77,6 @@ public class MainWindow extends JFrame {
             piecesRow.add(new JLabel(TETRIS_NAMES[i] + ":"));
             piecesRow.add(pieceSpinners[i]);
         }
-
 
         JPanel actionsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
         JButton solveBtn = new JButton("Solve Selected Pieces");
@@ -167,7 +163,6 @@ public class MainWindow extends JFrame {
             JOptionPane.showMessageDialog(this, "Invalid file format: " + ex.getMessage());
         }
     }
-
 
     private List<Piece> readPiecesFromFile(File file) throws Exception {
         List<Piece> pieces = new ArrayList<>();

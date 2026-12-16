@@ -51,7 +51,6 @@ public class Piece {
         return solidCellCount;
     }
 
-
     public Piece rotate90() {
         int[][] rotated = new int[cols][rows];
         for (int r = 0; r < rows; r++) {
@@ -61,7 +60,6 @@ public class Piece {
         }
         return new Piece(id, rotated);
     }
-
 
     public List<Piece> getUniqueRotations() {
         List<Piece> unique = new ArrayList<>();
