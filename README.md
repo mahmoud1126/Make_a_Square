@@ -1,82 +1,85 @@
-# Make a Square — Multi-Threaded Puzzle Solver!
+# Make a Square — Multi-Threaded Puzzle Solver
 
-This project uses Java multi-threading to solve the **4×4 Make a Square** puzzle in parallel by assigning unique piece rotations to separate worker threads, visualizing each thread's board search in real time through a Java Swing GUI.
+A Java multi-threaded solver and Swing visualizer for the **4×4 Make a Square** polyomino tiling puzzle, partitioning backtracking search across parallel worker threads by piece rotation.
 
-# Requirements & Setup Guide
+## Screenshots
 
-## Prerequisites
+| Live Parallel Thread Search | Completed Search & Solutions Output |
+| :---: | :---: |
+| ![Make a Square — Live Solving](assets/live-solving.png) | ![Make a Square — Solutions Found](assets/solutions-output.png) |
 
-| Tool | Required Version | Notes |
-| :--- | :--- | :--- |
-| **Java JDK** | **21 (LTS)** or newer | Must be a full **JDK** (includes `javac`), not just a JRE. |
-| **Apache Maven** | **3.9+** *(3.8.6+ minimum)* | Configured via [`pom.xml`](pom.xml) (manages build, execution, and JUnit 5). |
-| **Git** | **2.x+** | For cloning and version control. |
+## What's Inside
 
----
+- **Rotation-partitioned concurrency (`ThreadManager.java`)**: Spawns one worker thread per unique `90°` rotation of an anchor piece (`1` to `4` threads depending on piece symmetry), exploring disjoint placement branches in parallel.
+- **Backtracking puzzle engine (`Solver.java`)**: Prunes invalid inputs early when solid cells do not sum to `16`, checks boundary and overlap constraints on a `4x4` grid, and supports cooperative cancellation via thread interruption.
+- **Unique rotation hashing (`Piece.java`)**: Generates `90°` clockwise matrix transformations and deduplicates symmetric orientations (such as `O`, `I`, `S`, and `Z` pieces) using canonical shape keys (`rows x cols:bits`) before spawning threads.
+- **Thread-safe solution aggregation**: Isolates per-thread board state during search to eliminate lock contention, then merges and deduplicates completed `4x4` boards inside a `synchronized` block backed by a `HashSet<String>`.
+- **Real-time Swing GUI (`MainWindow.java`, `BoardPanel.java`)**: Dynamically creates a color-coded `4x4` board panel for each active worker thread, dispatches live step snapshots safely onto the Swing Event Dispatch Thread (`SwingUtilities.invokeLater`), and supports interactive tetromino spinners as well as `.txt` puzzle files.
 
-## 1. Installing on Linux
+## Project Structure
 
-**Fedora:**
-```bash
-sudo dnf install java-21-openjdk-devel maven git
+```text
+.
+├── assets/                          # GUI screenshots for the README
+├── samples/                         # Sample .txt puzzle inputs (solvable & unsolvable cases)
+├── src/main/java/app/
+│   ├── Main.java                    # Application entry point on the Swing EDT
+│   ├── MainWindow.java              # Top controls, .txt file loader, thread boards, and output view
+│   ├── BoardPanel.java              # Color-coded 4x4 Swing grid panel for a single worker thread
+│   ├── ThreadManager.java           # Coordinator thread, worker lifecycle, join(), and deduplication
+│   ├── Solver.java                  # Recursive 4x4 backtracking solver and ASCII board formatter
+│   └── Piece.java                   # 2D binary piece matrix and unique 90° rotation generator
+└── pom.xml                          # Maven build configuration (Java 21, exec-maven-plugin)
 ```
 
-**Ubuntu / Debian:**
-```bash
-sudo apt update
-sudo apt install openjdk-21-jdk maven git
-```
+## Getting Started
 
-**Arch Linux:**
-```bash
-sudo pacman -S jdk21-openjdk maven git
-```
-
----
-
-## 2. Installing on Windows
-
-### Option A: Using `winget` in PowerShell (Recommended)
-Open **PowerShell** and run:
-```powershell
-winget install Microsoft.OpenJDK.21
-winget install Apache.Maven
-```
-> **Note:** Close and reopen PowerShell/CMD after installing. If `mvn` is not recognized when installing manually from a `.zip`, add Maven's `bin` folder (e.g., `C:\Program Files\Apache\Maven\bin`) to your System `Path` environment variable and set `JAVA_HOME` to your JDK 21 folder.
-
-### Option B: Using IntelliJ IDEA (No CLI setup needed)
-IntelliJ IDEA bundles Maven automatically:
-1. Open the project folder in IntelliJ IDEA.
-2. Go to **File → Project Structure → Project → SDK** → select **Download JDK (Version 21)**.
-
----
-
-## 3. Verify Installation (Linux & Windows)
-
-Run these commands in your terminal / PowerShell to confirm everything is linked properly:
-```bash
-java -version
-javac -version
-mvn -version
-```
-All three commands should succeed and show **Java 21+** and **Maven 3.8.6+ / 3.9+**.
-
----
-
-## 4. Build, Test & Run Commands
-
-Run all commands from the root directory of the repository (where [`pom.xml`](pom.xml) is located):
+The application requires **Java JDK 21+** and **Apache Maven 3.8.6+** (no external runtime dependencies beyond the standard JDK and Swing).
 
 ```bash
-# Compile the project
-mvn compile
+git clone https://github.com/mahmoud1126/Make_a_Square.git
+cd Make_a_Square
+git checkout develop
+```
 
-# Run JUnit 5 tests
-mvn test
+### Running the Application
 
-# Launch the Make a Square GUI application
+Compile and launch the Swing GUI from the project root:
+
+```bash
 mvn compile exec:java
-
-# Clean compiled files (target/ directory)
-mvn clean
 ```
+
+**GUI controls:**
+- **Tetris Pieces spinners**: Select `4` or `5` standard tetrominoes (`I`, `O`, `T`, `L`, `J`, `S`, `Z`) totaling `16` cells and click **Solve Selected Pieces**.
+- **Load File (`.txt`)**: Pick any puzzle file from the `samples/` directory via the dropdown menu (`sample1.txt` – `sample6.txt`).
+- **Delay (ms) & Stop**: Adjust step delay (`0–1000 ms`) to control visualization speed, or click **Stop** to interrupt all running threads immediately.
+
+### Custom `.txt` Puzzle Format
+
+Drop custom polyomino files into `samples/` using the following layout (piece count `N`, followed by `rows cols` and the `0`/`1` shape matrix for each piece):
+
+```text
+4
+2 3
+111
+101
+2 4
+0100
+1111
+1 2
+11
+2 3
+001
+111
+```
+
+## How the Multi-Threaded Solver Works
+
+Rather than locking a shared board on every placement, `ThreadManager` separates UI responsiveness, thread coordination, and backtracking search across three layers:
+
+1. **Coordinator & Rotation Partitioning**:
+   Clicking **Solve** starts `Main-Solver-Thread` so the Swing UI never blocks. For an anchor piece, `Piece.getUniqueRotations()` computes its distinct `90°` orientations (`1` to `4`). The coordinator spawns `Worker-1 .. Worker-k`, fixing one unique rotation per worker (`Solver.solveWithFixedRotation()`), and awaits completion with `Thread.join()`.
+
+2. **Lock-Free Search & Synchronized Merge**:
+   Each `Worker-k` owns a private `Solver` instance and `int[4][4]` grid. On every placement or backtrack step, it emits a defensive board copy (`copyBoard()`) to its dedicated `BoardPanel` and sleeps for `delayMs`. Once a worker finishes exploring its assigned rotation, it acquires the monitor on `solutions` once to append newly discovered boards while filtering duplicates through `seenBoards`.
